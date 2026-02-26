@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qashqadaryo Viloyati — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111827;
+    --bg3: #1a2235;
+    --accent: #3b82f6;
+    --accent2: #06b6d4;
+    --accent3: #8b5cf6;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: rgba(255,255,255,0.07);
+    --card: rgba(17,24,39,0.9);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ANIMATED BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 40% at 20% 20%, rgba(59,130,246,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(139,92,246,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 50% 50%, rgba(6,182,212,0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container { max-width: 1600px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    padding: 40px 0 30px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+    position: relative;
+  }
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 0;
+    width: 200px; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), transparent);
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .header-badge {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+    display: inline-block;
+  }
+  h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(42px, 6vw, 72px);
+    line-height: 1;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, #fff 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header-sub {
+    font-size: 16px;
+    color: var(--muted);
+    margin-top: 8px;
+    font-weight: 300;
+  }
+  .header-date {
+    text-align: right;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .header-date strong { color: var(--text); font-size: 15px; display: block; }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    letter-spacing: 0.5px;
+  }
+  .tab-btn:hover { color: var(--text); border-color: var(--accent); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+  }
+
+  /* SECTION */
+  .section { display: none; animation: fadeUp 0.5s ease; }
+  .section.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+    margin-bottom: 36px;
+  }
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: slideIn 0.6s ease both;
+  }
+  .kpi-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.4);
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .kpi-card.blue::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .kpi-card.purple::before { background: linear-gradient(90deg, var(--accent3), #ec4899); }
+  .kpi-card.gold::before { background: linear-gradient(90deg, var(--gold), #f97316); }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--green), var(--accent2)); }
+  .kpi-icon {
+    width: 48px; height: 48px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    margin-bottom: 16px;
+  }
+  .kpi-card.blue .kpi-icon { background: rgba(59,130,246,0.15); }
+  .kpi-card.purple .kpi-icon { background: rgba(139,92,246,0.15); }
+  .kpi-card.gold .kpi-icon { background: rgba(245,158,11,0.15); }
+  .kpi-card.green .kpi-icon { background: rgba(16,185,129,0.15); }
+  .kpi-label { font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 500; }
+  .kpi-value {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1.1;
+    margin: 6px 0 4px;
+    counter-reset: counter;
+  }
+  .kpi-card.blue .kpi-value { color: var(--accent2); }
+  .kpi-card.purple .kpi-value { color: var(--accent3); }
+  .kpi-card.gold .kpi-value { color: var(--gold); }
+  .kpi-card.green .kpi-value { color: var(--green); }
+  .kpi-delta {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    display: inline-block;
+  }
+  .kpi-delta.up { background: rgba(16,185,129,0.15); color: var(--green); }
+  .kpi-delta.neutral { background: rgba(148,163,184,0.1); color: var(--muted); }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  /* CHART GRID */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 36px;
+  }
+  .chart-grid.full { grid-template-columns: 1fr; }
+  @media(max-width: 900px) { .chart-grid { grid-template-columns: 1fr; } }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .chart-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .chart-subtitle { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+  .chart-wrap { position: relative; height: 320px; }
+  .chart-wrap.tall { height: 420px; }
+  .chart-wrap.xtall { height: 520px; }
+
+  /* REGIONS TABLE for viloyatlar */
+  .regions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 16px;
+    margin-bottom: 36px;
+  }
+  .region-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: all 0.3s;
+    cursor: default;
+    animation: slideIn 0.5s ease both;
+  }
+  .region-card:hover {
+    border-color: rgba(59,130,246,0.4);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+    transform: translateY(-2px);
+  }
+  .region-name { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 12px; }
+  .region-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+  .region-stat { flex: 1; min-width: 80px; }
+  .region-stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 26px; }
+  .region-stat-val.blue { color: var(--accent); }
+  .region-stat-val.cyan { color: var(--accent2); }
+  .region-stat-val.purple { color: var(--accent3); }
+  .region-stat-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .region-progress { margin-top: 12px; }
+  .progress-bar-bg { background: rgba(255,255,255,0.05); border-radius: 4px; height: 4px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+
+  /* RANKING TABLE */
+  .rank-table { width: 100%; border-collapse: collapse; }
+  .rank-table th {
+    text-align: left;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+  .rank-table td { padding: 13px 12px; border-bottom: 1px solid rgba(255,255,255,0.03); font-size: 14px; }
+  .rank-table tr:last-child td { border-bottom: none; }
+  .rank-table tr { transition: background 0.2s; }
+  .rank-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .rank-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+  }
+  .rank-num.gold { background: rgba(245,158,11,0.2); color: var(--gold); }
+  .rank-num.silver { background: rgba(148,163,184,0.2); color: #94a3b8; }
+  .rank-num.bronze { background: rgba(180,100,50,0.2); color: #cd7f32; }
+  .rank-num.normal { background: rgba(255,255,255,0.06); color: var(--muted); }
+  .badge-up { font-size: 12px; font-weight: 700; color: var(--green); }
+
+  /* MINI SPARKLINE */
+  .sparkline-row { display: flex; align-items: center; gap: 8px; }
+  .spark { width: 80px; height: 24px; }
+
+  /* COMPARISON BAR */
+  .comp-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .comp-label { font-size: 12px; color: var(--muted); width: 130px; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .comp-bar-track { flex: 1; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+  .comp-bar-fill { height: 100%; border-radius: 4px; transition: width 1.4s cubic-bezier(0.4,0,0.2,1); }
+  .comp-val { font-size: 12px; font-weight: 600; width: 55px; text-align: right; flex-shrink: 0; }
+
+  /* ANIMATED COUNTERS */
+  @keyframes countUp {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .kpi-value { animation: countUp 0.8s ease both; }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* HEADER METRICS BAR */
+  .metrics-bar {
+    display: flex;
+    gap: 32px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+  .metric-item { text-align: center; }
+  .metric-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--accent2); }
+  .metric-lbl { font-size: 10px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 2px;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .section-desc { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+
+  /* Responsive */
+  @media(max-width: 600px) {
+    .kpi-grid { grid-template-columns: 1fr 1fr; }
+    .kpi-value { font-size: 34px; }
+    h1 { font-size: 36px; }
+  }
+
+  /* PULSE DOT */
+  .live-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.4); }
+  }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: absolute;
+    background: rgba(10,14,26,0.95);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 12px;
+    pointer-events: none;
+    display: none;
+    z-index: 100;
+    white-space: nowrap;
+  }
+
+  /* GROWTH PILL */
+  .growth-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .growth-pill.high { background: rgba(16,185,129,0.15); color: var(--green); }
+  .growth-pill.mid { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .growth-pill.low { background: rgba(245,158,11,0.12); color: var(--gold); }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media(max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div>
+        <div class="header-badge">📊 Analytics Dashboard</div>
+        <h1>QASHQADARYO</h1>
+        <div class="header-sub">Viloyat va tumanlar kesimida rivojlanish tahlili</div>
+      </div>
+      <div class="header-date">
+        <span class="live-dot"></span>Yangilangan
+        <strong>24.02.2026</strong>
+        Boshlang'ich: 16,718 → Hozirgi: 68,302
+      </div>
+    </div>
+  </header>
+
+  <!-- GLOBAL METRICS BAR -->
+  <div class="metrics-bar">
+    <div class="metric-item"><div class="metric-val" id="cnt-viloyat">14</div><div class="metric-lbl">Viloyat</div></div>
+    <div class="metric-item"><div class="metric-val" id="cnt-total">68,302</div><div class="metric-lbl">Q'adaryo Foydalanuvchi</div></div>
+    <div class="metric-item"><div class="metric-val" id="cnt-uz">766,596</div><div class="metric-lbl">O'zbekiston jami</div></div>
+    <div class="metric-item"><div class="metric-val" id="cnt-sert">44,232</div><div class="metric-lbl">Q'adaryo Sertifikat</div></div>
+    <div class="metric-item"><div class="metric-val" id="cnt-rate">83.90%</div><div class="metric-lbl">O'rtacha natija</div></div>
+    <div class="metric-item"><div class="metric-val" id="cnt-growth">▲308%</div><div class="metric-lbl">Umumiy o'sish</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showSection('overview')">🌍 Viloyatlar</button>
+    <button class="tab-btn" onclick="showSection('qashqa')">📍 Qashqadaryo Tuman</button>
+    <button class="tab-btn" onclick="showSection('growth')">📈 O'sish Tahlili</button>
+    <button class="tab-btn" onclick="showSection('ranking')">🏆 Reyting</button>
+  </div>
+
+  <!-- ======= SECTION: OVERVIEW (VILOYATLAR) ======= -->
+  <div id="section-overview" class="section active">
+    <div class="section-title">O'ZBEKISTON VILOYATLARI KESIMI</div>
+    <div class="section-desc">Barcha viloyatlar bo'yicha foydalanuvchilar va sertifikatlar — joriy holat</div>
+
+    <!-- KPI row -->
+    <div class="kpi-grid">
+      <div class="kpi-card blue" style="animation-delay:0s">
+        <div class="kpi-icon">🇺🇿</div>
+        <div class="kpi-label">O'zbekiston Jami</div>
+        <div class="kpi-value">766,596</div>
+        <span class="kpi-delta up">▲ Foydalanuvchilar</span>
+      </div>
+      <div class="kpi-card purple" style="animation-delay:0.1s">
+        <div class="kpi-icon">📜</div>
+        <div class="kpi-label">Jami Sertifikatlar</div>
+        <div class="kpi-value">556,453</div>
+        <span class="kpi-delta up">▲ O'zbekiston bo'yicha</span>
+      </div>
+      <div class="kpi-card gold" style="animation-delay:0.2s">
+        <div class="kpi-icon">🏆</div>
+        <div class="kpi-label">Yetakchi Viloyat</div>
+        <div class="kpi-value">306K</div>
+        <span class="kpi-delta up">Farg'ona viloyati</span>
+        <div class="kpi-sub">239,916 sertifikat</div>
+      </div>
+      <div class="kpi-card green" style="animation-delay:0.3s">
+        <div class="kpi-icon">⭐</div>
+        <div class="kpi-label">Qashqadaryo O'rni</div>
+        <div class="kpi-value">4-chi</div>
+        <span class="kpi-delta up">68,302 foydalanuvchi</span>
+      </div>
+    </div>
+
+    <!-- Viloyatlar Bar Chart -->
+    <div class="chart-grid full">
+      <div class="chart-card">
+        <div class="chart-title">Viloyatlar bo'yicha foydalanuvchilar soni</div>
+        <div class="chart-subtitle">Barcha hududlar solishtirmasi — 2026</div>
+        <div class="chart-wrap tall"><canvas id="viloyatBarChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Sertifikatlar taqsimoti</div>
+        <div class="chart-subtitle">Top 6 viloyat ulushi</div>
+        <div class="chart-wrap"><canvas id="viloyatPieChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">O'rtacha natija (%) — Viloyatlar</div>
+        <div class="chart-subtitle">Test natijalari bo'yicha taqqoslama</div>
+        <div class="chart-wrap"><canvas id="natijalarChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Comparison bars -->
+    <div class="chart-card" style="margin-bottom:36px">
+      <div class="chart-title">Foydalanuvchilar soni — Vizual taqqoslama</div>
+      <div class="chart-subtitle">Har bir viloyat ulushi (eng ko'p → eng kam)</div>
+      <div style="margin-top:16px" id="compBars"></div>
+    </div>
+  </div>
+
+  <!-- ======= SECTION: QASHQADARYO TUMANLAR ======= -->
+  <div id="section-qashqa" class="section">
+    <div class="section-title">QASHQADARYO — TUMANLAR KESIMI</div>
+    <div class="section-desc">Joriy holat: 68,302 foydalanuvchi | 44,232 sertifikat | Boshlang'ichdan: +308%</div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-icon">👥</div>
+        <div class="kpi-label">Joriy Foydalanuvchilar</div>
+        <div class="kpi-value">68,302</div>
+        <span class="kpi-delta up">▲ 308% boshlang'ichdan</span>
+        <div class="kpi-sub">Boshlang'ich: 16,718</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-icon">🎓</div>
+        <div class="kpi-label">Berilgan Sertifikatlar</div>
+        <div class="kpi-value">44,232</div>
+        <span class="kpi-delta up">▲ 286% o'sish</span>
+        <div class="kpi-sub">Boshlang'ich: 11,445</div>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-label">O'rtacha Natija</div>
+        <div class="kpi-value">83.90%</div>
+        <span class="kpi-delta neutral">— Barqaror</span>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-icon">🚀</div>
+        <div class="kpi-label">Eng Tez O'sgan</div>
+        <div class="kpi-value">Ko'kdala</div>
+        <span class="kpi-delta up">▲ 964% o'sish</span>
+        <div class="kpi-sub">238 → 2,536 nafar</div>
+      </div>
+    </div>
+
+    <!-- Tumanlar bar chart -->
+    <div class="chart-grid full">
+      <div class="chart-card">
+        <div class="chart-title">Tumanlar bo'yicha foydalanuvchilar — Joriy holat</div>
+        <div class="chart-subtitle">Hozirgi ma'lumotlar (rasmdan: 68,302 jami)</div>
+        <div class="chart-wrap tall"><canvas id="tumanBarChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">O'sish dinamikasi — 3 bosqich</div>
+        <div class="chart-subtitle">Boshlang'ich → Avvalgi → Joriy (Top 8 tuman)</div>
+        <div class="chart-wrap tall"><canvas id="dinamikaChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Sertifikatlar soni — Tumanlar</div>
+        <div class="chart-subtitle">Joriy sertifikat ko'rsatkichlari</div>
+        <div class="chart-wrap tall"><canvas id="sertTumanChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Line chart trend -->
+    <div class="chart-grid full">
+      <div class="chart-card">
+        <div class="chart-title">O'sish tendensiyasi — Top 6 tuman</div>
+        <div class="chart-subtitle">3 bosqichdagi rivojlanish yo'nalishi</div>
+        <div class="chart-wrap"><canvas id="lineChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Tuman cards -->
+    <div class="section-title" style="margin-bottom:8px">TUMANLAR KARTOCHKALARI</div>
+    <div class="section-desc">Har bir tuman uchun batafsil ko'rsatkichlar</div>
+    <div class="regions-grid" id="tumanCards"></div>
+  </div>
+
+  <!-- ======= SECTION: GROWTH ======= -->
+  <div id="section-growth" class="section">
+    <div class="section-title">O'SISH TAHLILI</div>
+    <div class="section-desc">Qashqadaryo viloyati — bosqichma-bosqich taraqqiyot (Boshlang'ich 2023 → 2026)</div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card blue">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-label">Umumiy O'sish</div>
+        <div class="kpi-value">+308%</div>
+        <span class="kpi-delta up">16,718 → 68,302</span>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-icon">🎯</div>
+        <div class="kpi-label">Oxirgi bosqich</div>
+        <div class="kpi-value">+87.8%</div>
+        <span class="kpi-delta up">36,363 → 68,302</span>
+      </div>
+      <div class="kpi-card gold">
+        <div class="kpi-icon">🏅</div>
+        <div class="kpi-label">Max O'sish (Tuman)</div>
+        <div class="kpi-value">Ko'kdala</div>
+        <span class="kpi-delta up">▲ 964% (238→2,536)</span>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-icon">📋</div>
+        <div class="kpi-label">Sertifikat O'sishi</div>
+        <div class="kpi-value">+286%</div>
+        <span class="kpi-delta up">11,445 → 44,232</span>
+      </div>
+    </div>
+
+    <div class="chart-grid full">
+      <div class="chart-card">
+        <div class="chart-title">Viloyat umumiy o'sish grafigi</div>
+        <div class="chart-subtitle">Foydalanuvchilar va sertifikatlar — barcha bosqichlarda</div>
+        <div class="chart-wrap"><canvas id="growthLineChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-card">
+        <div class="chart-title">Tumanlar o'sish foizi (boshlang'ichdan)</div>
+        <div class="chart-subtitle">Foizli o'sish reytingi</div>
+        <div class="chart-wrap tall"><canvas id="growthPctChart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Sertifikat o'sishi — Tumanlar</div>
+        <div class="chart-subtitle">Boshlang'ichdan joriy holga sertifikat o'sishi foizi</div>
+        <div class="chart-wrap tall"><canvas id="sertGrowthChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======= SECTION: RANKING ======= -->
+  <div id="section-ranking" class="section">
+    <div class="section-title">REYTING JADVALI</div>
+    <div class="section-desc">Qashqadaryo tumanlarining to'liq reytingi — ko'p ko'rsatkichlar asosida</div>
+
+    <div class="two-col" style="margin-bottom:36px">
+      <div class="chart-card">
+        <div class="chart-title">🏆 Foydalanuvchilar bo'yicha reyting</div>
+        <div class="chart-subtitle">Joriy holat (Rasmdan — 68,302 jami)</div>
+        <div style="margin-top:16px">
+          <table class="rank-table" id="rankTable1"></table>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">📈 O'sish foizi bo'yicha reyting</div>
+        <div class="chart-subtitle">Boshlang'ichdan joriy holga % o'sish</div>
+        <div style="margin-top:16px">
+          <table class="rank-table" id="rankTable2"></table>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid full">
+      <div class="chart-card">
+        <div class="chart-title">Radar diagrammasi — Top 6 tuman solishtirmasi</div>
+        <div class="chart-subtitle">Foydalanuvchilar, sertifikatlar va o'sish foizi</div>
+        <div class="chart-wrap"><canvas id="radarChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ===== DATA =====
+const viloyatlar = [
+  { name: "Farg'ona", users: 306244, sert: 239916, natija: 82.99 },
+  { name: "Toshkent vil.", users: 123109, sert: 62219, natija: 84.01 },
+  { name: "Qoraqalpog'iston", users: 70267, sert: 57501, natija: 84.71 },
+  { name: "Qashqadaryo", users: 68302, sert: 44232, natija: 83.90 },
+  { name: "Navoiy", users: 63230, sert: 50208, natija: 83.85 },
+  { name: "Samarqand", users: 47987, sert: 36606, natija: 83.28 },
+  { name: "Andijon", users: 42320, sert: 30909, natija: 83.31 },
+  { name: "Surxondaryo", users: 38154, sert: 28628, natija: 84.27 },
+  { name: "Xorazm", users: 27573, sert: 21779, natija: 84.04 },
+  { name: "Jizzax", users: 26740, sert: 18816, natija: 83.08 },
+  { name: "Toshkent shahri", users: 26638, sert: 18787, natija: 84.77 },
+  { name: "Sirdaryo", users: 26512, sert: 19574, natija: 82.83 },
+  { name: "Namangan", users: 26190, sert: 18267, natija: 83.47 },
+  { name: "Buxoro", users: 15534, sert: 11231, natija: 83.17 },
+];
+
+// Qashqadaryo tumanlar — JORIY (Rasmdan)
+const tumanlar = [
+  { name: "Chiroqchi",   boshl: 848,   avvalgi: 1049,  joriy: 2129,  sertBoshl: 529,  sertJoriy: 1116,  growth: 151.1 },
+  { name: "Koson",       boshl: 1822,  avvalgi: 4044,  joriy: 6992,  sertBoshl: 600,  sertJoriy: 4522,  growth: 283.8 },
+  { name: "Shahrisabz t.",boshl: 2530, avvalgi: 3382,  joriy: 5263,  sertBoshl: 1188, sertJoriy: 3849,  growth: 108.0 },
+  { name: "Dehqonobod",  boshl: 1141,  avvalgi: 2603,  joriy: 4874,  sertBoshl: 335,  sertJoriy: 3328,  growth: 327.2 },
+  { name: "Qamashi",     boshl: 871,   avvalgi: 1026,  joriy: 2236,  sertBoshl: 610,  sertJoriy: 1342,  growth: 156.7 },
+  { name: "Yakkabog'",   boshl: 1190,  avvalgi: 1244,  joriy: 2223,  sertBoshl: 796,  sertJoriy: 1325,  growth: 86.8 },
+  { name: "G'uzor",      boshl: 903,   avvalgi: 1017,  joriy: 3297,  sertBoshl: 589,  sertJoriy: 1545,  growth: 265.1 },
+  { name: "Qarshi t.",   boshl: 2343,  avvalgi: 4531,  joriy: 7987,  sertBoshl: 1115, sertJoriy: 5197,  growth: 240.9 },
+  { name: "Nishon",      boshl: 2527,  avvalgi: 5303,  joriy: 7992,  sertBoshl: 854,  sertJoriy: 6192,  growth: 216.2 },
+  { name: "Kitob",       boshl: 1008,  avvalgi: 1876,  joriy: 3978,  sertBoshl: 573,  sertJoriy: 1693,  growth: 294.7 },
+  { name: "Kasbi",       boshl: 1371,  avvalgi: 1970,  joriy: 6360,  sertBoshl: 767,  sertJoriy: 4179,  growth: 363.9 },
+  { name: "Muborak",     boshl: 1693,  avvalgi: 1732,  joriy: 2015,  sertBoshl: 1142, sertJoriy: 1352,  growth: 19.0 },
+  { name: "Mirishkor",   boshl: 788,   avvalgi: 1016,  joriy: 1864,  sertBoshl: 457,  sertJoriy: 1138,  growth: 136.5 },
+  { name: "Qarshi s.",   boshl: 1703,  avvalgi: 2430,  joriy: 5450,  sertBoshl: 1256, sertJoriy: 3578,  growth: 220.0 },
+  { name: "Shahrisabz s.",boshl: 678,  avvalgi: 838,   joriy: 1399,  sertBoshl: 429,  sertJoriy: 915,   growth: 106.3 },
+  { name: "Ko'kdala",    boshl: 238,   avvalgi: 1337,  joriy: 2536,  sertBoshl: 11,   sertJoriy: 1793,  growth: 964.7 },
+];
+
+// ===== UTILS =====
+const colors = ['#3b82f6','#06b6d4','#8b5cf6','#10b981','#f59e0b','#ef4444','#ec4899','#14b8a6','#f97316','#6366f1','#84cc16','#a855f7','#0ea5e9','#d946ef','#fb923c','#22c55e'];
+const gradients = (ctx, c1, c2) => { const g = ctx.createLinearGradient(0,0,0,400); g.addColorStop(0,c1); g.addColorStop(1,c2); return g; };
+
+Chart.defaults.color = '#94a3b8';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.06)';
+Chart.defaults.font.family = "'Outfit', sans-serif";
+
+// ===== INIT CHARTS =====
+function initCharts() {
+  // --- Viloyatlar Bar ---
+  const vSorted = [...viloyatlar].sort((a,b) => b.users-a.users);
+  new Chart(document.getElementById('viloyatBarChart'), {
+    type: 'bar',
+    data: {
+      labels: vSorted.map(v=>v.name),
+      datasets: [{
+        label: 'Foydalanuvchilar',
+        data: vSorted.map(v=>v.users),
+        backgroundColor: vSorted.map((v,i) => v.name==='Qashqadaryo' ? '#f59e0b' : colors[i % colors.length]+'aa'),
+        borderColor: vSorted.map((v,i) => v.name==='Qashqadaryo' ? '#f59e0b' : colors[i % colors.length]),
+        borderWidth: vSorted.map(v => v.name==='Qashqadaryo' ? 2 : 1),
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y.toLocaleString()} kishi` } } },
+      scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' } }, x: { grid: { display: false }, ticks: { maxRotation: 45 } } },
+      animation: { duration: 1200, easing: 'easeOutQuart' }
+    }
+  });
+
+  // --- Viloyatlar Pie ---
+  const top6 = [...viloyatlar].sort((a,b)=>b.sert-a.sert).slice(0,6);
+  const rest = viloyatlar.slice(6).reduce((s,v)=>s+v.sert,0);
+  new Chart(document.getElementById('viloyatPieChart'), {
+    type: 'doughnut',
+    data: {
+      labels: [...top6.map(v=>v.name), 'Qolganlar'],
+      datasets: [{ data: [...top6.map(v=>v.sert), rest], backgroundColor: [...colors.slice(0,6).map(c=>c+'cc'),'#334155'], borderColor: 'transparent', hoverOffset: 8 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { padding: 12, font: { size: 11 } } } }, cutout: '60%', animation: { animateRotate: true, duration: 1400 } }
+  });
+
+  // --- Natijalar ---
+  const nSorted = [...viloyatlar].sort((a,b)=>b.natija-a.natija);
+  new Chart(document.getElementById('natijalarChart'), {
+    type: 'bar',
+    data: {
+      labels: nSorted.map(v=>v.name),
+      datasets: [{ label: "O'rtacha natija %", data: nSorted.map(v=>v.natija), backgroundColor: nSorted.map((v,i)=> v.name==='Qashqadaryo'?'#f59e0bcc':colors[i%colors.length]+'88'), borderRadius: 5, borderSkipped: false }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.x.toFixed(2)}%` } } },
+      scales: { x: { min: 82, max: 85.5, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v=>v+'%' } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } },
+      animation: { duration: 1000 }
+    }
+  });
+
+  // --- Comparison bars ---
+  const total = viloyatlar.reduce((s,v)=>s+v.users,0);
+  const compEl = document.getElementById('compBars');
+  const vSort2 = [...viloyatlar].sort((a,b)=>b.users-a.users);
+  const barColors = ['#f59e0b','#06b6d4','#8b5cf6','#3b82f6','#10b981','#ec4899','#ef4444','#6366f1','#14b8a6','#84cc16','#f97316','#a855f7','#0ea5e9','#22c55e'];
+  vSort2.forEach((v,i)=>{
+    const pct = (v.users/vSort2[0].users*100).toFixed(1);
+    const col = v.name==='Qashqadaryo' ? '#f59e0b' : barColors[i]||'#3b82f6';
+    compEl.innerHTML += `<div class="comp-bar">
+      <div class="comp-label" title="${v.name}">${v.name}</div>
+      <div class="comp-bar-track"><div class="comp-bar-fill" style="width:0%;background:${col}" data-w="${pct}%"></div></div>
+      <div class="comp-val" style="color:${col}">${v.users.toLocaleString()}</div>
+    </div>`;
+  });
+  setTimeout(()=>{ document.querySelectorAll('.comp-bar-fill').forEach(el=>{ el.style.width=el.dataset.w; }); },200);
+
+  // --- Tuman Bar ---
+  const tSorted = [...tumanlar].sort((a,b)=>b.joriy-a.joriy);
+  new Chart(document.getElementById('tumanBarChart'), {
+    type: 'bar',
+    data: {
+      labels: tSorted.map(t=>t.name),
+      datasets: [{
+        label: 'Joriy foydalanuvchilar',
+        data: tSorted.map(t=>t.joriy),
+        backgroundColor: tSorted.map((t,i)=>colors[i%colors.length]+'bb'),
+        borderColor: tSorted.map((t,i)=>colors[i%colors.length]),
+        borderWidth: 1, borderRadius: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c=>` ${c.parsed.y.toLocaleString()} kishi` } } },
+      scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' } }, x: { grid: { display: false }, ticks: { maxRotation: 45, font: { size: 10 } } } },
+      animation: { duration: 1200 }
+    }
+  });
+
+  // --- Dinamika (grouped) ---
+  const top8 = [...tumanlar].sort((a,b)=>b.joriy-a.joriy).slice(0,8);
+  new Chart(document.getElementById('dinamikaChart'), {
+    type: 'bar',
+    data: {
+      labels: top8.map(t=>t.name),
+      datasets: [
+        { label: "Boshlang'ich", data: top8.map(t=>t.boshl), backgroundColor: '#334155cc', borderRadius: 4 },
+        { label: "Avvalgi", data: top8.map(t=>t.avvalgi), backgroundColor: '#3b82f688', borderRadius: 4 },
+        { label: "Joriy", data: top8.map(t=>t.joriy), backgroundColor: '#06b6d4cc', borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } },
+      scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' } }, x: { grid: { display: false }, ticks: { font: { size: 10 } } } },
+      animation: { duration: 1200 }
+    }
+  });
+
+  // --- Sertifikat tuman ---
+  const sSorted = [...tumanlar].sort((a,b)=>b.sertJoriy-a.sertJoriy);
+  new Chart(document.getElementById('sertTumanChart'), {
+    type: 'bar',
+    data: {
+      labels: sSorted.map(t=>t.name),
+      datasets: [{
+        label: 'Sertifikat',
+        data: sSorted.map(t=>t.sertJoriy),
+        backgroundColor: sSorted.map((t,i)=>colors[(i+4)%colors.length]+'bb'),
+        borderColor: sSorted.map((t,i)=>colors[(i+4)%colors.length]),
+        borderWidth: 1, borderRadius: 6
+      }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c=>` ${c.parsed.x.toLocaleString()} ta` } } },
+      scales: { x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } },
+      animation: { duration: 1000 }
+    }
+  });
+
+  // --- Line Chart top6 ---
+  const top6t = [...tumanlar].sort((a,b)=>b.joriy-a.joriy).slice(0,6);
+  const stages = ["Boshlang'ich","Avvalgi","Joriy"];
+  new Chart(document.getElementById('lineChart'), {
+    type: 'line',
+    data: {
+      labels: stages,
+      datasets: top6t.map((t,i)=>({
+        label: t.name,
+        data: [t.boshl, t.avvalgi, t.joriy],
+        borderColor: colors[i],
+        backgroundColor: colors[i]+'22',
+        fill: false, tension: 0.4, pointRadius: 6, pointHoverRadius: 9,
+        borderWidth: 2
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } } },
+      scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' } }, x: { grid: { color: 'rgba(255,255,255,0.04)' } } },
+      animation: { duration: 1400, easing: 'easeInOutQuart' }
+    }
+  });
+
+  // --- Tuman cards ---
+  const cardsEl = document.getElementById('tumanCards');
+  const maxJoriy = Math.max(...tumanlar.map(t=>t.joriy));
+  tumanlar.forEach((t,i) => {
+    const pct = Math.round((t.sertJoriy/t.joriy)*100);
+    const growthCls = t.growth>200?'high':t.growth>100?'mid':'low';
+    cardsEl.innerHTML += `<div class="region-card" style="animation-delay:${i*0.05}s">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="region-name">${i+1}. ${t.name}</div>
+        <span class="growth-pill ${growthCls}">▲ ${t.growth.toFixed(0)}%</span>
+      </div>
+      <div class="region-stats">
+        <div class="region-stat">
+          <div class="region-stat-val blue">${t.joriy.toLocaleString()}</div>
+          <div class="region-stat-lbl">Foydalanuvchi</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val cyan">${t.sertJoriy.toLocaleString()}</div>
+          <div class="region-stat-lbl">Sertifikat</div>
+        </div>
+        <div class="region-stat">
+          <div class="region-stat-val purple">${pct}%</div>
+          <div class="region-stat-lbl">Sertif. ulushi</div>
+        </div>
+      </div>
+      <div class="region-progress" style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-bottom:4px">
+          <span>Boshlang'ich: ${t.boshl.toLocaleString()}</span><span>Joriy: ${t.joriy.toLocaleString()}</span>
+        </div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:0%" data-w="${Math.round(t.joriy/maxJoriy*100)}%"></div></div>
+      </div>
+    </div>`;
+  });
+  setTimeout(()=>{ document.querySelectorAll('.progress-bar-fill').forEach(el=>{ el.style.width=el.dataset.w; }); },400);
+
+  // --- Growth Line Chart (viloyat) ---
+  new Chart(document.getElementById('growthLineChart'), {
+    type: 'line',
+    data: {
+      labels: ["Boshlang'ich","Avvalgi (doc)","Joriy (rasm)"],
+      datasets: [
+        { label: 'Foydalanuvchilar', data: [16718, 36363, 68302], borderColor: '#3b82f6', backgroundColor: '#3b82f622', fill: true, tension: 0.4, pointRadius: 8, borderWidth: 3 },
+        { label: 'Sertifikatlar', data: [11445, 24558, 44232], borderColor: '#10b981', backgroundColor: '#10b98122', fill: true, tension: 0.4, pointRadius: 8, borderWidth: 3 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 12 }, padding: 16 } } },
+      scales: { y: { beginAtZero: false, grid: { color: 'rgba(255,255,255,0.04)' } }, x: { grid: { color: 'rgba(255,255,255,0.04)' } } },
+      animation: { duration: 1600, easing: 'easeInOutCubic' }
+    }
+  });
+
+  // --- Growth % chart ---
+  const gSorted = [...tumanlar].sort((a,b)=>b.growth-a.growth);
+  new Chart(document.getElementById('growthPctChart'), {
+    type: 'bar',
+    data: {
+      labels: gSorted.map(t=>t.name),
+      datasets: [{ label: "O'sish %", data: gSorted.map(t=>t.growth), backgroundColor: gSorted.map((t,i)=>colors[i%colors.length]+'cc'), borderRadius: 5 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c=>` ▲ ${c.parsed.x.toFixed(1)}%` } } },
+      scales: { x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v=>v+'%' } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } },
+      animation: { duration: 1200 }
+    }
+  });
+
+  // --- Sert growth ---
+  const sgSorted = [...tumanlar].sort((a,b)=>{
+    const ag=(a.sertJoriy-a.sertBoshl)/a.sertBoshl*100;
+    const bg=(b.sertJoriy-b.sertBoshl)/b.sertBoshl*100;
+    return bg-ag;
+  });
+  new Chart(document.getElementById('sertGrowthChart'), {
+    type: 'bar',
+    data: {
+      labels: sgSorted.map(t=>t.name),
+      datasets: [{ label: "Sertifikat o'sishi %", data: sgSorted.map(t=>Math.round((t.sertJoriy-t.sertBoshl)/t.sertBoshl*100)), backgroundColor: sgSorted.map((t,i)=>colors[(i+3)%colors.length]+'cc'), borderRadius: 5 }]
+    },
+    options: {
+      indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c=>` ▲ ${c.parsed.x}%` } } },
+      scales: { x: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { callback: v=>v+'%' } }, y: { grid: { display: false }, ticks: { font: { size: 10 } } } },
+      animation: { duration: 1200 }
+    }
+  });
+
+  // --- Rank tables ---
+  const byJoriy = [...tumanlar].sort((a,b)=>b.joriy-a.joriy);
+  const byGrowth = [...tumanlar].sort((a,b)=>b.growth-a.growth);
+  const rankNum = (i) => {
+    const cls = i===0?'gold':i===1?'silver':i===2?'bronze':'normal';
+    const sym = i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
+    return `<span class="rank-num ${cls}">${sym}</span>`;
+  };
+  document.getElementById('rankTable1').innerHTML = `<tr><th>#</th><th>Tuman</th><th>Foydalanuvchi</th><th>Sertifikat</th></tr>` +
+    byJoriy.map((t,i)=>`<tr><td>${rankNum(i)}</td><td>${t.name}</td><td style="color:#06b6d4;font-weight:600">${t.joriy.toLocaleString()}</td><td style="color:#10b981">${t.sertJoriy.toLocaleString()}</td></tr>`).join('');
+  document.getElementById('rankTable2').innerHTML = `<tr><th>#</th><th>Tuman</th><th>Boshlang'ich</th><th>O'sish</th></tr>` +
+    byGrowth.map((t,i)=>`<tr><td>${rankNum(i)}</td><td>${t.name}</td><td style="color:#94a3b8">${t.boshl.toLocaleString()}</td><td><span class="badge-up">▲ ${t.growth.toFixed(1)}%</span></td></tr>`).join('');
+
+  // --- Radar ---
+  const top6r = [...tumanlar].sort((a,b)=>b.joriy-a.joriy).slice(0,6);
+  const maxU = Math.max(...top6r.map(t=>t.joriy));
+  const maxS = Math.max(...top6r.map(t=>t.sertJoriy));
+  const maxG = Math.max(...top6r.map(t=>t.growth));
+  new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: ['Foydalanuvchilar', 'Sertifikatlar', "O'sish foizi", 'Sertif./Foy. nisbati', 'Absolyut o\'sish'],
+      datasets: top6r.map((t,i)=>({
+        label: t.name,
+        data: [
+          t.joriy/maxU*100,
+          t.sertJoriy/maxS*100,
+          t.growth/maxG*100,
+          (t.sertJoriy/t.joriy)*100,
+          (t.joriy-t.boshl)/(Math.max(...tumanlar.map(x=>x.joriy-x.boshl)))*100
+        ],
+        borderColor: colors[i], backgroundColor: colors[i]+'22',
+        borderWidth: 2, pointRadius: 4
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 10 } } },
+      scales: { r: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.08)' }, angleLines: { color: 'rgba(255,255,255,0.08)' }, pointLabels: { font: { size: 11 }, color: '#94a3b8' }, ticks: { display: false } } },
+      animation: { duration: 1400 }
+    }
+  });
+}
+
+// ===== TAB SWITCHING =====
+function showSection(name) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('section-'+name).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+// ===== ANIMATED COUNTER =====
+function animateCounter(el, target, suffix='') {
+  let start = 0;
+  const duration = 2000;
+  const step = (timestamp) => {
+    if (!start) start = timestamp;
+    const progress = Math.min((timestamp - start) / duration, 1);
+    const val = Math.floor(progress * target);
+    el.textContent = val.toLocaleString() + suffix;
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = target.toLocaleString() + suffix;
+  };
+  requestAnimationFrame(step);
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  // Animate comp bars
+  setTimeout(()=>{
+    document.querySelectorAll('.comp-bar-fill').forEach(el=>{ el.style.width=el.dataset.w||'0%'; });
+    document.querySelectorAll('.progress-bar-fill').forEach(el=>{ el.style.width=el.dataset.w||'0%'; });
+  }, 300);
+});
+</script>
+</body>
+</html>
